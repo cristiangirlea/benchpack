@@ -1,0 +1,14 @@
+# Built binaries
+/benchpack
+/benchpack.exe
+/bin/
+
+# Result documents are generated output; keep them out of the input tree
+/results/
+/out/
+/bundles/
+
+# Go test and coverage output
+*.test
+*.out
+coverage.*
