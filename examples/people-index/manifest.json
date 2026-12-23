@@ -1,0 +1,10 @@
+{
+  "schema_version": "benchpack-manifest/v0.1",
+  "manifest_id": "people-index-synthetic",
+  "description": "Synthetic: every listed bundle is fabricated. The w5 bundle does not exist, to show how missing evidence is reported.",
+  "bundles": [
+    { "bundle_id": "people-index-synthetic-w1" },
+    { "bundle_id": "people-index-synthetic-w3" },
+    { "bundle_id": "people-index-synthetic-w5" }
+  ]
+}

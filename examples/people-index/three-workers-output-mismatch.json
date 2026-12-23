@@ -1,0 +1,88 @@
+{
+  "schema_version": "benchpack/v0.1",
+  "bundle_id": "people-index-synthetic-w3-mismatch",
+  "synthetic": true,
+  "source": {
+    "repository": "example.invalid/people-index",
+    "commit": "0123456789abcdef0123456789abcdef01234567",
+    "dirty": false
+  },
+  "workload": {
+    "name": "people-index-full-reindex",
+    "config_digest": "sha256:c0ffee00c0ffee00c0ffee00c0ffee00c0ffee00c0ffee00c0ffee00c0ffee00",
+    "fixture_digest": "sha256:feedfacefeedfacefeedfacefeedfacefeedfacefeedfacefeedfacefeedface",
+    "settings": {
+      "bulk_batch_size": "1000",
+      "dataset_seed": "20260101",
+      "dataset_shape": "50000 synthetic person documents, 14 fields each",
+      "es_number_of_replicas": "0",
+      "es_number_of_shards": "1",
+      "es_refresh_interval": "-1"
+    }
+  },
+  "environment": {
+    "host_class": "synthetic-8vcpu-32gib",
+    "cpu": "synthetic x86_64, 8 vCPU",
+    "memory": "32 GiB",
+    "storage": "synthetic local NVMe SSD",
+    "os": "linux",
+    "arch": "amd64",
+    "runtime": "synthetic-runtime 1.0"
+  },
+  "resource_caps": [
+    { "name": "cpu", "unit": "cores", "limit": 8 },
+    { "name": "memory", "unit": "GiB", "limit": 16 },
+    { "name": "wall_time", "unit": "s", "limit": 900 }
+  ],
+  "dimensions": {
+    "worker_count": "3"
+  },
+  "measurement": {
+    "boundary": "starts at the first source read and ends after the final bulk response and one index refresh; excludes cluster start-up and dataset generation",
+    "repeat_count": 3,
+    "metrics": [
+      { "name": "phase_read", "unit": "ms" },
+      { "name": "phase_transform", "unit": "ms" },
+      { "name": "phase_bulk_index", "unit": "ms" },
+      { "name": "total", "unit": "ms" }
+    ]
+  },
+  "expected_output": {
+    "count": 50000,
+    "digest": "sha256:ba5eba11ba5eba11ba5eba11ba5eba11ba5eba11ba5eba11ba5eba11ba5eba11"
+  },
+  "runs": [
+    {
+      "run_id": "r1",
+      "status": "measured",
+      "metrics": { "phase_read": 4000, "phase_transform": 2100, "phase_bulk_index": 7900, "total": 14000 },
+      "output": {
+        "count": 50000,
+        "digest": "sha256:ba5eba11ba5eba11ba5eba11ba5eba11ba5eba11ba5eba11ba5eba11ba5eba11"
+      }
+    },
+    {
+      "run_id": "r2",
+      "status": "measured",
+      "metrics": { "phase_read": 3950, "phase_transform": 1900, "phase_bulk_index": 6150, "total": 12000 },
+      "output": {
+        "count": 49998,
+        "digest": "sha256:deadbeefdeadbeefdeadbeefdeadbeefdeadbeefdeadbeefdeadbeefdeadbeef"
+      }
+    },
+    {
+      "run_id": "r3",
+      "status": "measured",
+      "metrics": { "phase_read": 4100, "phase_transform": 2200, "phase_bulk_index": 8200, "total": 14500 },
+      "output": {
+        "count": 50000,
+        "digest": "sha256:ba5eba11ba5eba11ba5eba11ba5eba11ba5eba11ba5eba11ba5eba11ba5eba11"
+      }
+    }
+  ],
+  "provenance": {
+    "collector": "hand-written synthetic fixture; no benchmark tool was run",
+    "collected_at": "not collected",
+    "notes": "Fabricated. Run r2 is the fastest and also wrong: it indexed 49998 documents instead of 50000. BenchPack must report a correctness failure for it, not a performance result."
+  }
+}

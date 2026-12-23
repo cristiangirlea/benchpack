@@ -1,0 +1,52 @@
+{
+  "schema_version": "benchpack-hyperfine-metadata/v0.1",
+  "bundle_id": "widget-sort-synthetic-w1",
+  "synthetic": true,
+  "hyperfine": {
+    "command": "synthetic-widget-sort --workers 1 input.txt",
+    "parameters": { "workers": "1" }
+  },
+  "source": {
+    "repository": "example.invalid/widget-sort",
+    "commit": "0123456789abcdef0123456789abcdef01234567",
+    "dirty": false
+  },
+  "workload": {
+    "name": "widget-sort",
+    "config_digest": "sha256:c0ffee00c0ffee00c0ffee00c0ffee00c0ffee00c0ffee00c0ffee00c0ffee00",
+    "fixture_digest": "sha256:feedfacefeedfacefeedfacefeedfacefeedfacefeedfacefeedfacefeedface",
+    "settings": { "dataset_seed": "7" }
+  },
+  "environment": {
+    "host_class": "synthetic-4vcpu",
+    "cpu": "synthetic x86_64, 4 vCPU",
+    "memory": "8 GiB",
+    "storage": "synthetic local SSD",
+    "os": "linux",
+    "arch": "amd64",
+    "runtime": "synthetic-runtime 1.0"
+  },
+  "resource_caps": [
+    { "name": "cpu", "unit": "cores", "limit": 4 },
+    { "name": "memory", "unbounded": true }
+  ],
+  "dimensions": { "worker_count": "1" },
+  "measurement": {
+    "boundary": "process start to process exit as timed by hyperfine without a shell; no warmup runs",
+    "repeat_count": 3
+  },
+  "expected_output": {
+    "count": 100,
+    "digest": "sha256:ba5eba11ba5eba11ba5eba11ba5eba11ba5eba11ba5eba11ba5eba11ba5eba11"
+  },
+  "run_outputs": [
+    { "count": 100, "digest": "sha256:ba5eba11ba5eba11ba5eba11ba5eba11ba5eba11ba5eba11ba5eba11ba5eba11" },
+    { "count": 100, "digest": "sha256:ba5eba11ba5eba11ba5eba11ba5eba11ba5eba11ba5eba11ba5eba11ba5eba11" },
+    { "count": 100, "digest": "sha256:ba5eba11ba5eba11ba5eba11ba5eba11ba5eba11ba5eba11ba5eba11ba5eba11" }
+  ],
+  "provenance": {
+    "collector": "hand-written synthetic export; hyperfine was not run",
+    "collected_at": "not collected",
+    "notes": "Every number, digest and identifier is fabricated to exercise the importer."
+  }
+}

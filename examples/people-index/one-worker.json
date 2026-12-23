@@ -1,0 +1,95 @@
+{
+  "schema_version": "benchpack/v0.1",
+  "bundle_id": "people-index-synthetic-w1",
+  "synthetic": true,
+  "source": {
+    "repository": "example.invalid/people-index",
+    "commit": "0123456789abcdef0123456789abcdef01234567",
+    "dirty": false
+  },
+  "workload": {
+    "name": "people-index-full-reindex",
+    "config_digest": "sha256:c0ffee00c0ffee00c0ffee00c0ffee00c0ffee00c0ffee00c0ffee00c0ffee00",
+    "fixture_digest": "sha256:feedfacefeedfacefeedfacefeedfacefeedfacefeedfacefeedfacefeedface",
+    "settings": {
+      "bulk_batch_size": "1000",
+      "dataset_seed": "20260101",
+      "dataset_shape": "50000 synthetic person documents, 14 fields each",
+      "es_number_of_replicas": "0",
+      "es_number_of_shards": "1",
+      "es_refresh_interval": "-1"
+    }
+  },
+  "environment": {
+    "host_class": "synthetic-8vcpu-32gib",
+    "cpu": "synthetic x86_64, 8 vCPU",
+    "memory": "32 GiB",
+    "storage": "synthetic local NVMe SSD",
+    "os": "linux",
+    "arch": "amd64",
+    "runtime": "synthetic-runtime 1.0"
+  },
+  "resource_caps": [
+    { "name": "cpu", "unit": "cores", "limit": 8 },
+    { "name": "memory", "unit": "GiB", "limit": 16 },
+    { "name": "wall_time", "unit": "s", "limit": 900 }
+  ],
+  "dimensions": {
+    "worker_count": "1"
+  },
+  "measurement": {
+    "boundary": "starts at the first source read and ends after the final bulk response and one index refresh; excludes cluster start-up and dataset generation",
+    "repeat_count": 3,
+    "metrics": [
+      { "name": "phase_read", "unit": "ms" },
+      { "name": "phase_transform", "unit": "ms" },
+      { "name": "phase_bulk_index", "unit": "ms" },
+      { "name": "total", "unit": "ms" }
+    ]
+  },
+  "expected_output": {
+    "count": 50000,
+    "digest": "sha256:ba5eba11ba5eba11ba5eba11ba5eba11ba5eba11ba5eba11ba5eba11ba5eba11"
+  },
+  "artifacts": [
+    {
+      "name": "synthetic-marker",
+      "sha256": "sha256:ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad",
+      "description": "Three-byte placeholder file (the ASCII text abc). Its SHA-256 is a published test vector, so no tool had to be run to obtain it."
+    }
+  ],
+  "runs": [
+    {
+      "run_id": "r1",
+      "status": "measured",
+      "metrics": { "phase_read": 4000, "phase_transform": 6000, "phase_bulk_index": 20000, "total": 30000 },
+      "output": {
+        "count": 50000,
+        "digest": "sha256:ba5eba11ba5eba11ba5eba11ba5eba11ba5eba11ba5eba11ba5eba11ba5eba11"
+      }
+    },
+    {
+      "run_id": "r2",
+      "status": "measured",
+      "metrics": { "phase_read": 4100, "phase_transform": 6100, "phase_bulk_index": 20300, "total": 30500 },
+      "output": {
+        "count": 50000,
+        "digest": "sha256:ba5eba11ba5eba11ba5eba11ba5eba11ba5eba11ba5eba11ba5eba11ba5eba11"
+      }
+    },
+    {
+      "run_id": "r3",
+      "status": "measured",
+      "metrics": { "phase_read": 3900, "phase_transform": 5900, "phase_bulk_index": 19700, "total": 29500 },
+      "output": {
+        "count": 50000,
+        "digest": "sha256:ba5eba11ba5eba11ba5eba11ba5eba11ba5eba11ba5eba11ba5eba11ba5eba11"
+      }
+    }
+  ],
+  "provenance": {
+    "collector": "hand-written synthetic fixture; no benchmark tool was run",
+    "collected_at": "not collected",
+    "notes": "Every number, digest and identifier in this document is fabricated to exercise BenchPack. It is not a measurement of any People Index build or Elasticsearch cluster."
+  }
+}

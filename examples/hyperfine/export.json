@@ -1,0 +1,30 @@
+{
+  "results": [
+    {
+      "command": "synthetic-widget-sort --workers 1 input.txt",
+      "mean": 0.625,
+      "stddev": 0.125,
+      "median": 0.625,
+      "user": 0.5,
+      "system": 0.0625,
+      "min": 0.5,
+      "max": 0.75,
+      "times": [0.5, 0.75, 0.625],
+      "exit_codes": [0, 0, 0],
+      "parameters": { "workers": "1" }
+    },
+    {
+      "command": "synthetic-widget-sort --workers 3 input.txt",
+      "mean": 0.3125,
+      "stddev": 0.0625,
+      "median": 0.3125,
+      "user": 0.5,
+      "system": 0.0625,
+      "min": 0.25,
+      "max": 0.375,
+      "times": [0.25, 0.375, 0.3125],
+      "exit_codes": [0, 0, 0],
+      "parameters": { "workers": "3" }
+    }
+  ]
+}
