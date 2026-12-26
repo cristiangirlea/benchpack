@@ -248,6 +248,8 @@ func TestInvalidManifestRejected(t *testing.T) {
 	valid := string(example(t, "manifest.json"))
 	for name, tc := range map[string]struct{ old, updated, code string }{
 		"unknown field":    {`"manifest_id"`, `"manifest_name"`, "invalid_document"},
+		"root case alias":  {`"manifest_id"`, `"Manifest_ID"`, "invalid_document"},
+		"child case alias": {`"bundle_id"`, `"Bundle_ID"`, "invalid_document"},
 		"wrong schema":     {SchemaVersion, "benchpack-manifest/v9", "unsupported_manifest_schema"},
 		"bad manifest id":  {`"people-index-synthetic"`, `"../escape"`, "invalid_manifest_id"},
 		"bad bundle id":    {`"` + idW5 + `"`, `"W5"`, "invalid_bundle_id"},
