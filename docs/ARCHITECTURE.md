@@ -86,8 +86,10 @@ planned repeats. Fields:
 | `runs` | one entry per planned repeat |
 | `provenance` | which tool collected the numbers, when, notes |
 
-Parsing is strict: unknown fields, duplicate object keys and trailing data
-are errors, so a misspelled or repeated field cannot be silently ignored.
+Parsing is strict: fixed fields in bundles, Hyperfine inputs and manifests use
+exact JSON names. Unknown or differently cased field names, duplicate object keys
+and trailing data are errors. Free-form map labels remain case-sensitive and
+are not normalized, so distinct labels such as `cpu` and `CPU` stay distinct.
 
 `synthetic` and `source.dirty` must be written out as `true` or `false`. A
 document that leaves either out, or sets it to `null`, still parses but fails

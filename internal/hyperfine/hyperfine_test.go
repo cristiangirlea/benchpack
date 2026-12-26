@@ -161,6 +161,8 @@ func TestUnusableExportsAreRefused(t *testing.T) {
 	}{
 		{"unknown field", `"mean": 0.625`, `"surprise": 1, "mean": 0.625`, "invalid_export", "export"},
 		{"duplicate key", `"mean": 0.625`, `"mean": 0.625, "mean": 0.625`, "invalid_export", "export"},
+		{"case alias", `"mean": 0.625`, `"mean": 0.625, "Mean": 0.625`, "invalid_export", "export"},
+		{"lone case alias", `"times": [0.5, 0.75, 0.625],`, `"Times": [0.5, 0.75, 0.625],`, "invalid_export", "export"},
 		{"text as time", times, `"times": ["0.5", 0.75, 0.625],`, "invalid_export", "export"},
 		{"no times", times, ``, "unsupported_export", "export.results[0].times"},
 		{"empty times", times, `"times": [],`, "unsupported_export", "export.results[0].times"},
@@ -211,6 +213,8 @@ func TestIncompleteMetadataIsRefused(t *testing.T) {
 	}{
 		{"other schema version", `metadata/v0.1`, `metadata/v9`, "unsupported_metadata_schema", "metadata.schema_version"},
 		{"synthetic not stated", `"synthetic": true,`, ``, "missing_field", "metadata.synthetic"},
+		{"synthetic case alias", `"synthetic": true,`, `"synthetic": true, "Synthetic": false,`, "invalid_metadata", "metadata"},
+		{"dirty case alias", `"dirty": false`, `"dirty": false, "Dirty": true`, "invalid_metadata", "metadata"},
 		{"dirty not stated", `01234567",
     "dirty": false`, `01234567"`, "missing_field", "metadata.source.dirty"},
 		{"command not stated", `"command": "synthetic-widget-sort --workers 1 input.txt",`, ``, "missing_field", "metadata.hyperfine.command"},

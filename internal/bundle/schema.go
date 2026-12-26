@@ -11,6 +11,8 @@ import (
 	"errors"
 	"fmt"
 	"io"
+	"reflect"
+	"strings"
 )
 
 // SchemaVersion is the only document schema this version understands.
@@ -132,10 +134,10 @@ type Provenance struct {
 	Notes       string `json:"notes,omitempty"`
 }
 
-// Parse decodes a bundle strictly: unknown fields, duplicate object keys and
-// trailing data are all errors. It also notes whether "synthetic" and
-// "source.dirty" were stated, so that Validate can reject a document that
-// leaves either out or sets it to null.
+// Parse decodes a bundle strictly: unknown fields, noncanonical field names,
+// duplicate object keys and trailing data are all errors. It also notes whether
+// "synthetic" and "source.dirty" were stated, so that Validate can reject a
+// document that leaves either out or sets it to null.
 func Parse(data []byte) (*Bundle, error) {
 	var b Bundle
 	if err := DecodeStrict(data, &b); err != nil {
@@ -159,10 +161,11 @@ func Parse(data []byte) (*Bundle, error) {
 	return &b, nil
 }
 
-// DecodeStrict decodes exactly one JSON value into v. Unknown fields,
-// duplicate object keys and trailing data are all errors.
+// DecodeStrict decodes exactly one JSON value into v. Fields in the typed
+// input structs must use their exact JSON names. Map labels remain case-sensitive.
+// Unknown fields, duplicate object keys and trailing data are all errors.
 func DecodeStrict(data []byte, v any) error {
-	if err := checkDuplicateKeys(data); err != nil {
+	if err := checkObjectKeys(data, reflect.TypeOf(v)); err != nil {
 		return err
 	}
 	dec := json.NewDecoder(bytes.NewReader(data))
@@ -176,14 +179,54 @@ func DecodeStrict(data []byte, v any) error {
 	return nil
 }
 
-// checkDuplicateKeys rejects repeated keys inside any JSON object.
-// encoding/json would otherwise silently keep the last one.
-func checkDuplicateKeys(data []byte) error {
+// checkObjectKeys rejects exact duplicate keys everywhere and noncanonical
+// names in typed objects, before encoding/json can fold the case of struct keys.
+func checkObjectKeys(data []byte, typ reflect.Type) error {
 	dec := json.NewDecoder(bytes.NewReader(data))
-	return walkValue(dec, "$")
+	var keyErr error
+	if err := walkValue(dec, "$", typ, &keyErr); err != nil {
+		return err
+	}
+	return keyErr
 }
 
-func walkValue(dec *json.Decoder, path string) error {
+// objectField follows exact JSON tags on the direct fields of our input structs.
+// The schemas have no embedded or custom-decoded struct fields. Map labels and
+// opaque values (including json.RawMessage) have no fixed set of field names.
+func objectField(typ reflect.Type, key string) (reflect.Type, bool) {
+	if typ == nil {
+		return nil, true
+	}
+	switch typ.Kind() {
+	case reflect.Map:
+		return typ.Elem(), true
+	case reflect.Struct:
+		for i := 0; i < typ.NumField(); i++ {
+			field := typ.Field(i)
+			if !field.IsExported() {
+				continue
+			}
+			name, _, _ := strings.Cut(field.Tag.Get("json"), ",")
+			if name == "-" {
+				continue
+			}
+			if name == "" {
+				name = field.Name
+			}
+			if name == key {
+				return field.Type, true
+			}
+		}
+		return nil, false
+	default:
+		return nil, true
+	}
+}
+
+func walkValue(dec *json.Decoder, path string, typ reflect.Type, keyErr *error) error {
+	for typ != nil && typ.Kind() == reflect.Pointer {
+		typ = typ.Elem()
+	}
 	tok, err := dec.Token()
 	if err != nil {
 		return err
@@ -205,16 +248,25 @@ func walkValue(dec *json.Decoder, path string) error {
 				return fmt.Errorf("duplicate object key %q at %s", key, path)
 			}
 			seen[key] = true
-			if err := walkValue(dec, path+"."+key); err != nil {
+			child, known := objectField(typ, key)
+			if !known && *keyErr == nil {
+				// Keep scanning so duplicate keys and malformed JSON retain precedence.
+				*keyErr = fmt.Errorf("unknown or noncanonical object key %q at %s", key, path)
+			}
+			if err := walkValue(dec, path+"."+key, child, keyErr); err != nil {
 				return err
 			}
 		}
 		_, err := dec.Token()
 		return err
 	case '[':
+		var child reflect.Type
+		if typ != nil && (typ.Kind() == reflect.Slice || typ.Kind() == reflect.Array) {
+			child = typ.Elem()
+		}
 		index := 0
 		for dec.More() {
-			if err := walkValue(dec, fmt.Sprintf("%s[%d]", path, index)); err != nil {
+			if err := walkValue(dec, fmt.Sprintf("%s[%d]", path, index), child, keyErr); err != nil {
 				return err
 			}
 			index++
