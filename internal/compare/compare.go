@@ -6,6 +6,7 @@ import (
 	"crypto/sha256"
 	"encoding/hex"
 	"fmt"
+	"math"
 	"sort"
 	"strings"
 
@@ -337,6 +338,13 @@ func compareMetric(m bundle.MetricDecl, baselineRuns, candidateRuns []bundle.Run
 		mc.Note = "ratio unknown: the baseline median is zero"
 	default:
 		ratio := *mc.Candidate.Median / *mc.Baseline.Median
+		if math.IsInf(ratio, 0) {
+			mc.Note = "ratio unknown: the median ratio exceeds the finite float64 range"
+			if mc.Baseline.Unknown > 0 || mc.Candidate.Unknown > 0 {
+				mc.Note += "; some measured runs have no value for this metric; medians cover the known values only"
+			}
+			break
+		}
 		mc.MedianRatio = &ratio
 		if mc.Baseline.Unknown > 0 || mc.Candidate.Unknown > 0 {
 			mc.Note = "some measured runs have no value for this metric; medians cover the known values only"
@@ -382,5 +390,11 @@ func median(sorted []float64) float64 {
 	if n%2 == 1 {
 		return sorted[n/2]
 	}
-	return (sorted[n/2-1] + sorted[n/2]) / 2
+	a, b := sorted[n/2-1], sorted[n/2]
+	// Halve large operands first to avoid overflow. Otherwise add first
+	// so halving subnormal values individually cannot lose precision.
+	if math.Abs(a) > math.MaxFloat64/2 || math.Abs(b) > math.MaxFloat64/2 {
+		return a/2 + b/2
+	}
+	return (a + b) / 2
 }
