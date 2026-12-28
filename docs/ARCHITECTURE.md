@@ -186,6 +186,13 @@ Per declared metric: each measured run's value labelled with its run id, the
 count of known and unknown values, and the minimum, median and maximum of the
 known values on each side, plus the ratio of the two medians.
 
+For an even number of known values, BenchPack averages the middle pair
+without overflowing their sum. If the baseline median is zero or dividing
+the candidate median by it overflows, both medians remain visible. The
+ratio is unknown (JSON `null`) and the metric note explains why. If the ratio
+overflows and measured runs lack values, the note also explains that the
+medians cover the known values only.
+
 These describe the listed runs and nothing else. There is no mean, standard
 deviation, confidence interval or significance test, because each of those
 is a claim about runs that were not made. Units are opaque labels; BenchPack
